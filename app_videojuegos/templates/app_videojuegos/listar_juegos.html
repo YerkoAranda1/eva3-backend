@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#0b0d13">
     <title>GameGo · Inventario</title>
     <link rel="stylesheet" href="/static/app_videojuegos/gamego.css">
+    <script src="/static/app_videojuegos/api.js"></script>
 </head>
 <body class="app-page">
 
@@ -31,28 +32,17 @@
 
     async function cargarJuegos() {
 
-        // Recuperar el token guardado durante el login
-        const token = sessionStorage.getItem('token');
-
-        // Comprobar si existe un token
-        if (!token) {
-            mensaje.textContent = 'Debes iniciar sesión para ver tus juegos.';
-            window.location.href = '/';
-            return;
-        }
 
         try {
             // Consultar la API GET enviando el token
-            const respuesta = await fetch('/api/videojuegos/', {
+            const respuesta = await apiFetch('/api/videojuegos/', {
                 method: 'GET',
-                headers: {
-                    'Authorization': `Token ${token}`
-                }
+                headers: {}
             });
 
             // Si la autenticación falla, volver al login
             if (respuesta.status === 401 || respuesta.status === 403) {
-                sessionStorage.removeItem('token');
+
                 window.location.href = '/';
                 return;
             }
@@ -133,18 +123,14 @@
 <script>
     // Agregado para la rúbrica: revocar el token y volver al login.
     document.getElementById('btnSalir').addEventListener('click', async function() {
-        const token = sessionStorage.getItem('token');
-        if (!token) {
-            window.location.href = '/';
-            return;
-        }
+
         try {
-            const respuesta = await fetch('/api/logout/', {
+            const respuesta = await apiFetch('/api/logout/', {
                 method: 'POST',
-                headers: {'Authorization': `Token ${token}`}
+
             });
             if (respuesta.ok || respuesta.status === 401 || respuesta.status === 403) {
-                sessionStorage.removeItem('token');
+
                 window.location.href = '/';
             } else {
                 document.getElementById('mensaje').textContent = 'No se pudo cerrar la sesión. Intenta nuevamente.';

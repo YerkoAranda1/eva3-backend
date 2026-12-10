@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#0b0d13">
     <title>GameGo · Ficha del videojuego</title>
     <link rel="stylesheet" href="/static/app_videojuegos/gamego.css">
+    <script src="/static/app_videojuegos/api.js"></script>
 </head>
 <body class="app-page">
 
@@ -25,7 +26,7 @@
         <footer class="footer"><span>GAMEGO <span class="footer-dot">/</span> GESTIÓN DE VIDEOJUEGOS</span><span>PC · PLAYSTATION · XBOX · NINTENDO</span></footer>
     </div>
 <script>
-        const token = sessionStorage.getItem('token');
+
 
         // Obtener el ID desde la URL /detalle/5/
         const partesURL = window.location.pathname
@@ -38,25 +39,20 @@
         const datosJuego = document.getElementById('datosJuego');
 
         async function cargarDetalle() {
-            if (!token) {
-                window.location.href = '/';
-                return;
-            }
+
 
             try {
-                const respuesta = await fetch(
+                const respuesta = await apiFetch(
                     `/api/videojuegos/${juegoId}/`,
                     {
                         method: 'GET',
-                        headers: {
-                            'Authorization': `Token ${token}`
-                        }
+                        headers: {}
                     }
                 );
 
                 if (respuesta.status === 401 ||
                     respuesta.status === 403) {
-                    sessionStorage.removeItem('token');
+
                     window.location.href = '/';
                     return;
                 }
@@ -94,18 +90,14 @@
 <script>
     // Agregado para la rúbrica: revocar el token y volver al login.
     document.getElementById('btnSalir').addEventListener('click', async function() {
-        const token = sessionStorage.getItem('token');
-        if (!token) {
-            window.location.href = '/';
-            return;
-        }
+
         try {
-            const respuesta = await fetch('/api/logout/', {
+            const respuesta = await apiFetch('/api/logout/', {
                 method: 'POST',
-                headers: {'Authorization': `Token ${token}`}
+
             });
             if (respuesta.ok || respuesta.status === 401 || respuesta.status === 403) {
-                sessionStorage.removeItem('token');
+
                 window.location.href = '/';
             } else {
                 document.getElementById('mensaje').textContent = 'No se pudo cerrar la sesión. Intenta nuevamente.';
