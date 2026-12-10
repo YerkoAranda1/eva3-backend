@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#0b0d13">
     <title>GameGo · Registrar videojuego</title>
     <link rel="stylesheet" href="/static/app_videojuegos/gamego.css">
+    <script src="/static/app_videojuegos/api.js"></script>
 </head>
 <body class="app-page">
 
@@ -28,24 +29,11 @@
         const formulario = document.getElementById('formJuego');
         const mensaje = document.getElementById('mensaje');
 
-        if (!sessionStorage.getItem('token')) {
-            window.location.href = '/';
-        }
 
         formulario.addEventListener('submit', async function(event) {
 
             // Evita el envío tradicional del formulario
             event.preventDefault();
-
-            // Recupera el token obtenido durante el login
-            const token = sessionStorage.getItem('token');
-
-            if (!token) {
-                mensaje.textContent =
-                    'No hay sesión activa. Inicia sesión nuevamente.';
-                window.location.href = '/';
-                return;
-            }
 
             // Captura los datos del formulario
             const titulo = document.getElementById('titulo').value;
@@ -65,11 +53,11 @@
             };
 
             try {
-                const respuesta = await fetch('/api/videojuegos/', {
+                const respuesta = await apiFetch('/api/videojuegos/', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': `Token ${token}`
+
                     },
                     body: JSON.stringify(juego)
                 });
@@ -83,7 +71,7 @@
                     window.location.href = '/videojuegos/';
                 } else if (respuesta.status === 401 ||
                         respuesta.status === 403) {
-                    sessionStorage.removeItem('token');
+
                     window.location.href = '/';
                 } else {
                     mensaje.textContent =
@@ -101,18 +89,14 @@
 <script>
     // Agregado para la rúbrica: revocar el token y volver al login.
     document.getElementById('btnSalir').addEventListener('click', async function() {
-        const token = sessionStorage.getItem('token');
-        if (!token) {
-            window.location.href = '/';
-            return;
-        }
+
         try {
-            const respuesta = await fetch('/api/logout/', {
+            const respuesta = await apiFetch('/api/logout/', {
                 method: 'POST',
-                headers: {'Authorization': `Token ${token}`}
+
             });
             if (respuesta.ok || respuesta.status === 401 || respuesta.status === 403) {
-                sessionStorage.removeItem('token');
+
                 window.location.href = '/';
             } else {
                 document.getElementById('mensaje').textContent = 'No se pudo cerrar la sesión. Intenta nuevamente.';

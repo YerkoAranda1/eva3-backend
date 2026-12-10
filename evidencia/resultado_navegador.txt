@@ -1,0 +1,14 @@
+Ejecución en entorno aislado de revisión — SQLite de pruebas (MySQL es la configuración predeterminada del proyecto).
+No contiene credenciales reales ni tokens.
+
+OK: wrapper redirige al login
+OK: login desde la interfaz
+OK: cookie persistente, navegador cerrado y reabierto
+OK: POST desde formulario y listado
+OK: GET detalle desde interfaz
+OK: PUT desde formulario
+OK: DELETE desde interfaz
+OK: logout desde interfaz
+OK: Swagger UI carga assets locales y aparece Authorize
+OK: Swagger visualiza 8 operaciones HTTP
+OK: Swagger ejecutó login, Authorize y GET protegido con JWT

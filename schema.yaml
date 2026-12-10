@@ -1,0 +1,415 @@
+openapi: 3.0.3
+info:
+  title: GameGo API REST
+  version: 1.0.0
+  description: Inventario de videojuegos. Obtén access y refresh en /api/login/. Usa
+    Authorize con el access token; renueva en /api/token/refresh/. El logout revoca
+    la sesión.
+paths:
+  /api/login/:
+    post:
+      operationId: login_create
+      summary: Iniciar sesión y obtener JWT
+      tags:
+      - Autenticación
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tokens'
+          description: Solicitud procesada correctamente.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: JSON incorrecto, datos faltantes o validación de negocio fallida.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Credenciales o JWT ausente, inválido, vencido o revocado.
+  /api/logout/:
+    post:
+      operationId: logout_create
+      summary: Cerrar y revocar sesión
+      tags:
+      - Autenticación
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+          description: Solicitud procesada correctamente.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credenciales o JWT ausente, inválido, vencido o revocado.
+  /api/token/refresh/:
+    post:
+      operationId: token_refresh_create
+      summary: Renovar access token
+      tags:
+      - Autenticación
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Access'
+          description: Solicitud procesada correctamente.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: JSON incorrecto, datos faltantes o validación de negocio fallida.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Credenciales o JWT ausente, inválido, vencido o revocado.
+  /api/videojuegos/:
+    get:
+      operationId: videojuegos_listar
+      summary: Listar videojuegos
+      tags:
+      - Videojuegos
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Videojuego'
+          description: Solicitud procesada correctamente.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credenciales o JWT ausente, inválido, vencido o revocado.
+    post:
+      operationId: videojuegos_create
+      summary: Crear videojuego
+      tags:
+      - Videojuegos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Videojuego'
+            examples:
+              VideojuegoVálido:
+                value:
+                  titulo: Hollow Knight
+                  plataforma: PC
+                  genero: Aventura
+                  precio: 12990
+                  stock: 5
+                  fecha_estreno: '2017-02-24'
+                summary: Videojuego válido
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideojuegoCreado'
+          description: Videojuego creado y persistido.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: JSON incorrecto, datos faltantes o validación de negocio fallida.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credenciales o JWT ausente, inválido, vencido o revocado.
+  /api/videojuegos/{id}/:
+    get:
+      operationId: videojuegos_detalle
+      summary: Consultar por ID
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Videojuegos
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Videojuego'
+          description: Solicitud procesada correctamente.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credenciales o JWT ausente, inválido, vencido o revocado.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Videojuego no encontrado.
+    put:
+      operationId: videojuegos_update
+      summary: Actualizar videojuego
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Videojuegos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Videojuego'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideojuegoActualizado'
+          description: Solicitud procesada correctamente.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: JSON incorrecto, datos faltantes o validación de negocio fallida.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credenciales o JWT ausente, inválido, vencido o revocado.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Videojuego no encontrado.
+    delete:
+      operationId: videojuegos_destroy
+      summary: Eliminar videojuego
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Videojuegos
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Videojuego eliminado; respuesta sin cuerpo.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credenciales o JWT ausente, inválido, vencido o revocado.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Videojuego no encontrado.
+components:
+  schemas:
+    Access:
+      type: object
+      properties:
+        access:
+          type: string
+      required:
+      - access
+    DetailError:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+      - error
+    Login:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - password
+      - username
+    Mensaje:
+      type: object
+      properties:
+        mensaje:
+          type: string
+      required:
+      - mensaje
+    Refresh:
+      type: object
+      properties:
+        refresh:
+          type: string
+      required:
+      - refresh
+    Tokens:
+      type: object
+      properties:
+        mensaje:
+          type: string
+        usuario:
+          type: string
+        access:
+          type: string
+        refresh:
+          type: string
+      required:
+      - access
+      - mensaje
+      - refresh
+      - usuario
+    Videojuego:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        titulo:
+          type: string
+          maxLength: 30
+        plataforma:
+          type: string
+          maxLength: 30
+        genero:
+          type: string
+          maxLength: 30
+        precio:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+        stock:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        fecha_estreno:
+          type: string
+          format: date
+      required:
+      - fecha_estreno
+      - genero
+      - id
+      - plataforma
+      - precio
+      - stock
+      - titulo
+    VideojuegoActualizado:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        titulo:
+          type: string
+          maxLength: 30
+        plataforma:
+          type: string
+          maxLength: 30
+        genero:
+          type: string
+          maxLength: 30
+        precio:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+        stock:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        fecha_estreno:
+          type: string
+          format: date
+        mensaje:
+          type: string
+      required:
+      - fecha_estreno
+      - genero
+      - id
+      - mensaje
+      - plataforma
+      - precio
+      - stock
+      - titulo
+    VideojuegoCreado:
+      type: object
+      properties:
+        mensaje:
+          type: string
+        juego:
+          $ref: '#/components/schemas/Videojuego'
+      required:
+      - juego
+      - mensaje
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

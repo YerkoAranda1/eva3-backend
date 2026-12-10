@@ -1,0 +1,96 @@
+Ejecución en entorno aislado de revisión — SQLite de pruebas (MySQL es la configuración predeterminada del proyecto).
+No contiene credenciales reales ni tokens.
+
+newman
+
+GameGo EVA04 - CRUD y JWT
+
+→ 01 - Login JWT
+  POST http://127.0.0.1:8000/api/login/ [200 OK, 879B, 148ms]
+  ✓  HTTP 200
+  ✓  Access y refresh recibidos
+
+→ 02 - GET listado
+  GET http://127.0.0.1:8000/api/videojuegos/ [200 OK, 323B, 48ms]
+  ✓  HTTP 200
+  ✓  Devuelve un arreglo JSON
+
+→ 03 - POST crear videojuego
+  POST http://127.0.0.1:8000/api/videojuegos/ [201 Created, 514B, 49ms]
+  ✓  HTTP 201
+  ✓  Registro e ID recibidos
+
+→ 04 - GET videojuego por ID
+  GET http://127.0.0.1:8000/api/videojuegos/1/ [200 OK, 462B, 45ms]
+  ✓  HTTP 200
+  ✓  ID y datos persistidos
+
+→ 05 - PUT actualizar videojuego
+  PUT http://127.0.0.1:8000/api/videojuegos/1/ [200 OK, 511B, 52ms]
+  ✓  HTTP 200
+  ✓  Stock actualizado
+
+→ 06 - GET comprobar cambios
+  GET http://127.0.0.1:8000/api/videojuegos/1/ [200 OK, 462B, 47ms]
+  ✓  HTTP 200
+  ✓  Cambio persistido
+
+→ 07 - POST inválido: stock negativo
+  POST http://127.0.0.1:8000/api/videojuegos/ [400 Bad Request, 390B, 49ms]
+  ✓  HTTP 400
+  ✓  Error de validación
+
+→ 08 - GET sin token
+  GET http://127.0.0.1:8000/api/videojuegos/ [401 Unauthorized, 428B, 44ms]
+  ✓  HTTP 401
+
+→ 09 - GET token inválido
+  GET http://127.0.0.1:8000/api/videojuegos/ [401 Unauthorized, 543B, 45ms]
+  ✓  HTTP 401
+
+→ 10 - POST renovar JWT
+  POST http://127.0.0.1:8000/api/token/refresh/ [200 OK, 566B, 46ms]
+  ✓  HTTP 200
+  ✓  Access renovado
+
+→ 11 - DELETE eliminar videojuego
+  DELETE http://127.0.0.1:8000/api/videojuegos/1/ [204 No Content, 304B, 47ms]
+  ✓  HTTP 204
+  ✓  Sin contenido
+
+→ 12 - GET eliminado: 404
+  GET http://127.0.0.1:8000/api/videojuegos/1/ [404 Not Found, 387B, 48ms]
+  ✓  HTTP 404
+
+→ 13 - POST logout
+  POST http://127.0.0.1:8000/api/logout/ [200 OK, 363B, 50ms]
+  ✓  HTTP 200
+  ✓  Sesión revocada
+
+→ 14 - GET token revocado
+  GET http://127.0.0.1:8000/api/videojuegos/ [401 Unauthorized, 411B, 46ms]
+  ✓  HTTP 401
+
+→ 15 - POST refresh revocado
+  POST http://127.0.0.1:8000/api/token/refresh/ [401 Unauthorized, 371B, 45ms]
+  ✓  HTTP 401
+
+┌─────────────────────────┬───────────────────┬───────────────────┐
+│                         │          executed │            failed │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              iterations │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│                requests │                15 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│            test-scripts │                15 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│      prerequest-scripts │                 0 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              assertions │                25 │                 0 │
+├─────────────────────────┴───────────────────┴───────────────────┤
+│ total run duration: 1036ms                                      │
+├─────────────────────────────────────────────────────────────────┤
+│ total data received: 1.93kB (approx)                            │
+├─────────────────────────────────────────────────────────────────┤
+│ average response time: 53ms [min: 44ms, max: 148ms, s.d.: 25ms] │
+└─────────────────────────────────────────────────────────────────┘
